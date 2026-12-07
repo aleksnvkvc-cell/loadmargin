@@ -124,7 +124,14 @@ var TPL={
 };
 var st=load();
 function load(){try{var s=JSON.parse(localStorage.getItem(K)||'{}');}catch(e){s={};}
-  s.leads=s.leads||[]; s.tpl=s.tpl||{}; s.addr=s.addr||''; s.cap=s.cap||20; if(s.v!==2){s.cur='loadcheck';s.v=2;} s.cur=s.cur||'loadcheck'; return s;}
+  if(!s||typeof s!=='object'||Array.isArray(s))s={};
+  s.leads=Array.isArray(s.leads)?s.leads.filter(function(l){return l&&typeof l==='object'&&!Array.isArray(l);}):[];
+  s.tpl=s.tpl&&typeof s.tpl==='object'&&!Array.isArray(s.tpl)?s.tpl:{};
+  s.addr=typeof s.addr==='string'?s.addr:'';
+  s.cap=Math.max(1,Math.min(50,parseInt(s.cap,10)||20));
+  if(s.v!==2){s.cur='loadcheck';s.v=2;}
+  if(!Object.prototype.hasOwnProperty.call(TPL,s.cur))s.cur='loadcheck';
+  return s;}
 function save(){try{localStorage.setItem(K,JSON.stringify(st));}catch(e){}}
 function $(id){return document.getElementById(id);}
 function esc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
@@ -248,8 +255,9 @@ $('list').addEventListener('click',function(e){var b=e.target.closest('button');
   if(a==='rep'&&l.status!=='stop') l.status='replied';
   if(a==='stop') l.status='stop';
   save(); render();});
+function csvSafe(value){var text=String(value==null?'':value);return /^[\t\r\n]/.test(text)||/^[\s]*[=+@-]/.test(text)?"'"+text:text;}
 $('exp').addEventListener('click',function(){var cols=['company','name','email','phone','state','trucks','dot','status','sentOn','followed','src','note'];
-  var csv=[cols.join(',')].concat(st.leads.map(function(l){return cols.map(function(c){return '"'+String(l[c]==null?'':l[c]).replace(/"/g,'""')+'"';}).join(',');})).join('\n');
+  var csv=[cols.join(',')].concat(st.leads.map(function(l){return cols.map(function(c){return '"'+csvSafe(l[c]).replace(/"/g,'""')+'"';}).join(',');})).join('\n');
   var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='loadmargin-leads-'+today()+'.csv'; a.click();});
 $('clr').addEventListener('click',function(){if(confirm('Remove all leads from this browser? Export first if you need them.')){st.leads=[];save();render();}});
 
