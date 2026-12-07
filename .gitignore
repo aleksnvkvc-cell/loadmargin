@@ -46,3 +46,8 @@ tools/outreach/*.csv
 tools/outreach/outreach.ini
 tools/outreach/do-not-contact.txt
 tools/outreach/drafts/
+
+# Automatic outreach private state
+**/automatic.sqlite3*
+**/automatic.lock
+**/outreach.env

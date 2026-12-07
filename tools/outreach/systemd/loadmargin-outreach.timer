@@ -1,0 +1,10 @@
+[Unit]
+Description=Check LoadMargin outreach queue every hour
+
+[Timer]
+OnCalendar=hourly
+Persistent=true
+RandomizedDelaySec=120
+
+[Install]
+WantedBy=timers.target

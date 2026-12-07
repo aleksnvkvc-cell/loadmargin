@@ -7,6 +7,10 @@ send yourself.
 
 Needs Python 3.8 or newer. Nothing to install.
 
+## Optional automatic sending
+
+The original CLI below prepares drafts. For scheduled SMTP delivery with inbox reply detection, a persistent daily limit and duplicate protection, use [AUTOMATIC.md](AUTOMATIC.md). Credentials and an always-on host are required.
+
 ## Where the data lives
 
 The repo is public, so the lead list is **not** kept here. By default everything

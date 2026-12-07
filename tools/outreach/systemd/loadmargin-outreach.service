@@ -1,0 +1,13 @@
+[Unit]
+Description=LoadMargin automatic outreach cycle
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=%h/.config/loadmargin/outreach.env
+ExecStart=/usr/bin/python3 /opt/loadmargin/tools/outreach/automatic.py --dir %h/.local/share/loadmargin/outreach --live
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+TimeoutStartSec=15min
