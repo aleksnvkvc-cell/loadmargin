@@ -46,3 +46,7 @@ tools/outreach/*.csv
 tools/outreach/outreach.ini
 tools/outreach/do-not-contact.txt
 tools/outreach/drafts/
+
+# Outreach Studio private database files
+**/studio.sqlite3*
+**/outreach.env

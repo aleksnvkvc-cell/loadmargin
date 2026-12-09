@@ -1,5 +1,7 @@
 # Outreach drafts and tracking
 
+For the English-language desktop workspace with contacts, campaigns, personalized previews, opt-outs and an optional automatic sender, see [Outreach Studio](studio/README.md). The older draft-only helper below remains available.
+
 A small command-line helper for emailing carriers and brokers about LoadMargin.
 It writes a personal draft for each prospect and keeps track of who is at which
 step. **It never sends email.** You read each draft, open it in Gmail and press
