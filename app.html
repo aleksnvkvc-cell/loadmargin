@@ -85,6 +85,47 @@
         <div class="box" id="dashAlertsBox"><h3>What needs attention</h3><div id="dashAlerts"></div></div>
       </section>
 
+      <!-- LOAD BOARD / TMS -->
+      <section class="view vmax" id="v-board">
+        <div class="box">
+          <h2>Load Board &amp; TMS</h2>
+          <p class="hint">Import authorized load-board or TMS files and evaluate opportunities against your own operating costs. API sync requires a separately deployed, authenticated gateway. No feed is connected on GitHub Pages; imported and synchronized data are snapshots, not guaranteed availability.</p>
+          <div class="row-act" style="flex-wrap:wrap">
+            <label class="btn btn-ghost btn-sm">Import load board <input id="boardFile" type="file" accept=".csv,.json,text/csv,application/json" style="max-width:160px"></label>
+            <label class="btn btn-ghost btn-sm">Import TMS <input id="tmsFile" type="file" accept=".csv,.json,text/csv,application/json" style="max-width:160px"></label>
+            <button type="button" id="boardTemplate" class="btn btn-ghost btn-sm">CSV template</button>
+            <button type="button" id="syncBoard" class="btn btn-ghost btn-sm">Sync load board API</button>
+            <button type="button" id="syncTms" class="btn btn-ghost btn-sm">Sync TMS API</button>
+          </div>
+          <p id="boardNotice" role="status" aria-live="polite" style="margin-top:.8rem">No live source configured here. Files remain in this browser.</p>
+        </div>
+        <div class="tiles" id="boardTiles"></div>
+        <div class="box">
+          <h2>Review available opportunities</h2>
+          <div class="frm">
+            <div class="field"><label for="boardSearch">Search lanes, brokers or load ID</label><div class="inp"><input id="boardSearch" type="search" placeholder="City, broker, reference"></div></div>
+            <div class="field"><label for="boardStatus">Source status</label><div class="inp"><select id="boardStatus"><option value="">All statuses</option><option value="available">Available</option><option value="quoted">Quoted</option><option value="planned">Planned</option><option value="dispatched">Dispatched</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option><option value="unknown">Unknown</option></select></div></div>
+            <div class="field"><label for="boardEquipment">Equipment</label><div class="inp"><select id="boardEquipment"><option value="">All equipment</option></select></div></div>
+            <div class="field"><label for="boardSource">Source</label><div class="inp"><select id="boardSource"><option value="">All sources</option><option value="file-board">Load board file</option><option value="file-tms">TMS file</option><option value="api-board">Load board API</option><option value="api-tms">TMS API</option></select></div></div>
+          </div>
+          <div class="frm" style="margin-top:.8rem">
+            <div class="field"><label for="boardTruck">Truck cost model</label><div class="inp"><select id="boardTruck"></select></div></div>
+            <div class="field"><label for="boardDriver">Driver cost model</label><div class="inp"><select id="boardDriver"></select></div></div>
+            <div class="field"><label for="boardSort">Rank by</label><div class="inp"><select id="boardSort"><option value="net">Estimated net</option><option value="margin">Margin</option><option value="perDay">Profit per truck-day</option><option value="rate">Gross rate</option><option value="recent">Most recent snapshot</option></select></div></div>
+          </div>
+          <p id="boardModelWarning" role="status" class="hint"></p>
+          <p class="hint">Unknown deadhead must be entered before scoring. Unknown additional fees and detention are assumed zero in the estimate; check all inputs and load status. If no driver is configured, driver pay is excluded. No load is booked externally by this console.</p>
+          <div class="row-act"><button type="button" id="boardExport" class="btn btn-gold btn-sm">Export filtered TMS review CSV</button><button type="button" id="boardClear" class="btn btn-ghost btn-sm">Clear snapshots</button></div>
+          <div style="overflow-x:auto;margin-top:1rem">
+            <table style="min-width:1120px;width:100%;text-align:left;border-collapse:collapse">
+              <thead><tr><th>Lane / ID</th><th>Broker</th><th>Pickup</th><th>Source / freshness</th><th>Rate</th><th>Loaded mi</th><th>Deadhead mi</th><th>All-in RPM</th><th>Est. net</th><th>Margin</th><th>Review</th></tr></thead>
+              <tbody id="boardRows"></tbody>
+            </table>
+          </div>
+          <p class="hint" id="boardLimit"></p>
+        </div>
+      </section>
+
       <!-- SCORE -->
       <section class="view vmax" id="v-score">
         <div class="cols">
@@ -112,7 +153,7 @@
               <div class="field"><label for="s_det">Detention</label><div class="inp has-suf"><input type="number" id="s_det" value="0" step="0.5" inputmode="decimal"><span class="suf">hrs</span></div></div>
             </div>
             <div class="row-act">
-              <button class="btn btn-gold btn-sm" onclick="bookLoad()">Book this load</button>
+              <button class="btn btn-gold btn-sm" onclick="bookLoad()">Save booking locally</button>
               <button class="btn btn-ghost btn-sm" onclick="go('backhaul')">Find a backhaul</button>
               <button class="btn btn-ghost btn-sm" onclick="go('hos')">Check hours of service</button>
             </div>
@@ -121,7 +162,7 @@
         </div>
         <div class="box">
           <h2>Booked loads</h2>
-          <p class="hint">Every module below reads from this list.</p>
+          <p class="hint">Every module below reads from this local list. Saving here does not book with a broker or external load board.</p>
           <div id="loadTable"></div>
         </div>
       </section>
@@ -265,6 +306,8 @@
 
 <div class="toast" id="toast"></div>
 
+<script src="assets/load-board-core.js"></script>
+<script src="assets/load-board.js"></script>
 <script>
 /* ═══════════════════════════════════════════════════════════════
    LoadMargin Fleet Console
@@ -291,7 +334,7 @@ function cloneBlank(){ return JSON.parse(JSON.stringify(BLANK)); }
 
 const BLANK={
   settings:{targetMargin:0.15,thinMargin:0.05,milesPerDay:500,diesel:6.28},
-  trucks:[],drivers:[],customers:[],loads:[]
+  trucks:[],drivers:[],customers:[],loads:[],boardLoads:[],demoFleet:false
 };
 let DB=cloneBlank();
 
@@ -301,7 +344,7 @@ function load(){
     if(raw){
       const p=JSON.parse(raw);
       DB={...cloneBlank(),...p,settings:{...BLANK.settings,...(p.settings||{})}};
-      ['trucks','drivers','customers','loads'].forEach(k=>{ if(!Array.isArray(DB[k])) DB[k]=[]; });
+      ['trucks','drivers','customers','loads','boardLoads'].forEach(k=>{ if(!Array.isArray(DB[k])) DB[k]=[]; });
       return true;
     }
   }catch(e){ console.warn('store read failed',e); }
@@ -421,6 +464,7 @@ function selOpts(arr,sel,labeler){
 const VIEWS=[
   {g:'Decide'},
   {id:'dash',   t:'Dashboard',        s:'Fleet margin at a glance',            ic:'<path d="M3 13h8V3H3zM13 21h8V11h-8zM13 7h8V3h-8zM3 21h8v-4H3z"/>'},
+  {id:'board',  t:'Load Board & TMS', s:'Review load snapshots by estimated profit', ic:'<path d="M3 6h18M3 12h18M3 18h18M8 4v16"/>'},
   {id:'score',  t:'Score & Book',     s:'Price a load before you accept it',   ic:'<path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/>'},
   {id:'hos',    t:'HOS Planner',      s:'Does the clock allow this run?',      ic:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'},
   {id:'back',   t:'Backhaul',         s:'Score the round trip, not the leg',   ic:'<path d="M3 12h18M3 12l5-5M3 12l5 5"/><path d="M21 6v12"/>'},
@@ -467,7 +511,7 @@ addEventListener('keydown',e=>{ if(e.key==='Escape') closeSide(); });
 /* ═══════════ RENDER DISPATCH ═══════════ */
 function render(id){
   refreshBadges();
-  ({dash:renderDash,score:renderScore,cpm:renderCPM,lanes:renderLanes,drivers:renderDrivers,
+  ({dash:renderDash,board:renderBoard,score:renderScore,cpm:renderCPM,lanes:renderLanes,drivers:renderDrivers,
     fuel:renderFuel,hos:renderHOS,cust:renderCust,back:renderBack,data:renderData}[id]||renderDash)();
 }
 function refreshBadges(){
@@ -656,7 +700,7 @@ function scoreNow(){
   const need=targetRateFor(s.cost);
   const vk=VPILL[s.verdict];
   const advice = s.verdict==='ACCEPT'
-      ? `You are <b>${money2(s.rpm-s.breakEvenRpm)}</b> per mile above break-even. Book it.`
+      ? `You are <b>${money2(s.rpm-s.breakEvenRpm)}</b> per mile above break-even. Verify the load and costs before accepting.`
     : s.verdict==='NEGOTIATE'
       ? `Ask for <b>${money(need)}</b> — that is <b>${money(need-s.revenue)}</b> more, about <b>${money2((need-s.revenue)/Math.max(s.miles,1))}</b> per mile.`
     : s.verdict==='REJECT'
@@ -694,7 +738,7 @@ function bookLoad(){
   if(L.rate<=0||L.loaded<=0){ toast('Rate and loaded miles must be greater than zero.','bad'); return; }
   L.id=uid('ld');
   DB.loads.push(L); save();
-  toast(`Booked ${L.origin} → ${L.dest} · ${money(score(L).net)} net`);
+  toast(`Saved locally: ${L.origin} → ${L.dest} · ${money(score(L).net)} estimated net`);
   renderLoadTable(); refreshBadges();
 }
 function delLoad(id){
@@ -1219,7 +1263,7 @@ function delCustomer(id){ DB.customers=DB.customers.filter(c=>c.id!==id); save()
 
 /* ═══════════ DEMO DATA / IMPORT / EXPORT ═══════════ */
 function seedDemo(){
-  if(DB.loads.length&&!confirm('This replaces everything currently in the console. Continue?')) return;
+  if((DB.loads.length||DB.trucks.length||DB.drivers.length||DB.customers.length||(DB.boardLoads||[]).length)&&!confirm('This replaces your current console data and imported board snapshots with illustrative demo data. Continue?')) return;
   const T=[
     {id:'tk_101',name:'Unit 101 · Freightliner Cascadia',mpg:7.1,maintCpm:0.17,monthlyMiles:11200,
       fixed:{truck:2450,trailer:620,insurance:1350,permits:310,eld:185,other:540}},
@@ -1268,12 +1312,12 @@ function seedDemo(){
       detentionPay:0
     });
   }
-  DB={settings:{...BLANK.settings},trucks:T,drivers:D,customers:C,loads};
+  DB={settings:{...BLANK.settings},trucks:T,drivers:D,customers:C,loads,boardLoads:[],demoFleet:true};
   save(); go('dash');
   toast(`Demo fleet loaded: ${T.length} trucks, ${loads.length} loads across ${lanes.length} lanes`);
 }
 function wipe(){
-  if(!confirm('Erase every truck, driver, customer and load from this browser?')) return;
+  if(!confirm('Erase every truck, driver, customer, booked load and board snapshot from this browser?')) return;
   DB=cloneBlank();
   try{ localStorage.removeItem(KEY); }catch(e){}
   go('dash'); toast('Everything erased');
@@ -1306,7 +1350,8 @@ function importJSON(input){
       const d=p.data||p;
       if(!d||!Array.isArray(d.trucks)) throw new Error('not a LoadMargin backup');
       if(!idsSafe(d)) throw new Error('unexpected ids in backup');
-      if(DB.loads.length&&!confirm('Replace what is currently in the console with this backup?')) return;
+      if((DB.loads.length||DB.trucks.length||DB.drivers.length||DB.customers.length||(DB.boardLoads||[]).length)&&!confirm('Replace what is currently in the console with this backup?')) return;
+      if(d.boardLoads!==undefined&&(!Array.isArray(d.boardLoads)||d.boardLoads.length>LMBoardCore.MAX_ROWS*4||d.boardLoads.some(r=>{try{LMBoardCore.normalize(r,r.channel);return !Number.isFinite(Date.parse(r.importedAt));}catch(e){return true;}})))throw new Error('invalid board snapshots');
       DB={...cloneBlank(),...d,settings:{...BLANK.settings,...(d.settings||{})}};
       save(); go('dash'); toast(`Imported ${DB.loads.length} loads`);
     }catch(e){ toast('That file is not a LoadMargin backup.','bad'); }
