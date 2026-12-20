@@ -99,3 +99,9 @@ target_rate = total_cost ÷ (1 − target_margin)
 ```
 
 The arithmetic runs in JavaScript in the visitor's browser.
+
+---
+
+## Load Board & TMS / software pilot
+
+The Fleet Console includes a source-labeled load snapshot workspace, CSV/JSON import, estimated profitability rankings against the existing cost engine, and review exports for TMS workflows. Optional read-only same-origin API gateway and its security/deployment prerequisites: [integration guide](integrations/README.md). No live provider is connected on GitHub Pages and no booking or subscription payment is activated. Existing calculators and individual services remain available. Run `node --test tests/load-board.test.mjs` to test the adapter without vendor calls.
