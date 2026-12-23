@@ -105,3 +105,8 @@ The arithmetic runs in JavaScript in the visitor's browser.
 ## Load Board & TMS / software pilot
 
 The Fleet Console includes a source-labeled load snapshot workspace, CSV/JSON import, estimated profitability rankings against the existing cost engine, and review exports for TMS workflows. Optional read-only same-origin API gateway and its security/deployment prerequisites: [integration guide](integrations/README.md). No live provider is connected on GitHub Pages and no booking or subscription payment is activated. Existing calculators and individual services remain available. Run `node --test tests/load-board.test.mjs` to test the adapter without vendor calls.
+
+
+## Small fleet performance beta
+
+Open `app.html#fleet` from the homepage or console navigation. Configure multiple trucks and drivers in Fleet & Data, then record booked loads in Score & Book. Fleet Performance compares units over an inclusive load-date range, with revenue-weighted margin, modeled net, profit per truck-day, deadhead, loss loads and CSV export. Unassigned or invalid loads are excluded and counted rather than attributed to a different unit. Users can manually record actual revenue, total attributable cost, loaded/empty mileage and detention for a booked load; the variance compares actual net with the current modeled estimate for the matched load. No automatic telematics or shared multi-user data is connected. All data remains local and is included in JSON backups. Run `node --test tests/fleet.test.mjs tests/load-board.test.mjs`.
