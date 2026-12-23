@@ -85,6 +85,41 @@
         <div class="box" id="dashAlertsBox"><h3>What needs attention</h3><div id="dashAlerts"></div></div>
       </section>
 
+      <!-- SMALL FLEET REPORTING -->
+      <section class="view vmax" id="v-fleet">
+        <div class="box">
+          <h2>Fleet performance</h2>
+          <p class="hint">Compare units and booked loads by load date. Estimates use the current cost models; actuals are manually recorded, not live telematics. All data stays in this browser.</p>
+          <div class="frm">
+            <div class="field"><label for="fleetFrom">From (inclusive)</label><div class="inp"><input type="date" id="fleetFrom"></div></div>
+            <div class="field"><label for="fleetTo">To (inclusive)</label><div class="inp"><input type="date" id="fleetTo"></div></div>
+            <div class="field"><label for="fleetUnit">Truck</label><div class="inp"><select id="fleetUnit"></select></div></div>
+          </div>
+          <div class="row-act"><button class="btn btn-ghost btn-sm" type="button" onclick="clearFleetFilters()">All dates &amp; trucks</button><button class="btn btn-gold btn-sm" type="button" onclick="exportFleet()">Export fleet CSV</button><button class="btn btn-ghost btn-sm" type="button" onclick="go('data')">Manage trucks</button></div>
+          <p id="fleetStatus" class="note" role="status" aria-live="polite"></p>
+        </div>
+        <div class="tiles" id="fleetTiles"></div>
+        <div class="box"><h2>Profitability by truck</h2><p class="hint">Margin is total net divided by total revenue, not an average of percentages. Trucks with no qualifying loads are shown separately from active units. These are modeled load results, not company accounting profit.</p><div id="fleetTable"></div></div>
+        <div class="box"><h2>Estimated net by truck</h2><div id="fleetChart"></div></div>
+        <div class="box">
+          <h2>Record completed load actuals</h2>
+          <p class="hint">Select a booked load. Enter total revenue actually earned (including detention), total attributable operating cost (including allocated fixed costs, fuel, pay, maintenance, tolls and fees), actual loaded and empty miles, and actual detention hours. The comparison uses today's estimate for that load, not a frozen booking quote.</p>
+          <div class="field"><label for="fleetLoad">Booked load</label><div class="inp"><select id="fleetLoad"></select></div></div>
+          <form id="fleetActualForm">
+            <div class="frm">
+              <div class="field"><label for="faRevenue">Actual revenue ($)</label><div class="inp"><input type="number" min="0" step="0.01" required id="faRevenue"></div></div>
+              <div class="field"><label for="faCost">Actual total cost ($)</label><div class="inp"><input type="number" min="0" step="0.01" required id="faCost"></div></div>
+              <div class="field"><label for="faLoaded">Actual loaded miles</label><div class="inp"><input type="number" min="0" step="0.1" required id="faLoaded"></div></div>
+              <div class="field"><label for="faDead">Actual empty miles</label><div class="inp"><input type="number" min="0" step="0.1" required id="faDead"></div></div>
+              <div class="field"><label for="faDetention">Actual detention (hours)</label><div class="inp"><input type="number" min="0" step="0.1" required id="faDetention"></div></div>
+            </div>
+            <p id="fleetActualHint" class="note"></p>
+            <div class="row-act"><button class="btn btn-gold btn-sm" type="submit" id="fleetSaveActual">Save actuals</button><button class="btn btn-ghost btn-sm" type="button" id="fleetRemoveActual" onclick="removeFleetActual()">Remove actuals</button></div>
+          </form>
+        </div>
+        <div class="box"><h2>Booked load detail</h2><p class="hint">Actual net is shown only for loads with recorded actuals. Net variance = actual net minus the current model estimate for that same load.</p><div id="fleetDetail"></div></div>
+      </section>
+
       <!-- LOAD BOARD / TMS -->
       <section class="view vmax" id="v-board">
         <div class="box">
@@ -306,6 +341,7 @@
 
 <div class="toast" id="toast"></div>
 
+<script src="assets/fleet-core.js?v=20261224"></script>
 <script src="assets/load-board-core.js"></script>
 <script src="assets/load-board.js"></script>
 <script>
@@ -469,6 +505,7 @@ const VIEWS=[
   {id:'hos',    t:'HOS Planner',      s:'Does the clock allow this run?',      ic:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'},
   {id:'back',   t:'Backhaul',         s:'Score the round trip, not the leg',   ic:'<path d="M3 12h18M3 12l5-5M3 12l5 5"/><path d="M21 6v12"/>'},
   {g:'Analyse'},
+  {id:'fleet', t:'Fleet Performance', s:'Compare truck profitability and recorded actuals', ic:'<path d="M3 18h18M5 15V8h3v7M10 15V5h3v10M15 15v-4h3v4"/>'},
   {id:'cpm',    t:'Cost per Mile',    s:'The number everything else uses',     ic:"<circle cx='12' cy='12' r='9'/><path d='M12 7v10M9.5 9.5h5M9.5 14.5h5'/>"},
   {id:'lanes',  t:'Lanes',            s:'Profit per truck-day by lane',        ic:'<path d="M4 21 8 3M20 21l-4-18M12 5v3M12 12v3M12 19v2"/>'},
   {id:'drivers',t:'Drivers',          s:'The costs a driver controls',         ic:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'},
@@ -511,7 +548,7 @@ addEventListener('keydown',e=>{ if(e.key==='Escape') closeSide(); });
 /* ═══════════ RENDER DISPATCH ═══════════ */
 function render(id){
   refreshBadges();
-  ({dash:renderDash,board:renderBoard,score:renderScore,cpm:renderCPM,lanes:renderLanes,drivers:renderDrivers,
+  ({dash:renderDash,fleet:renderFleet,board:renderBoard,score:renderScore,cpm:renderCPM,lanes:renderLanes,drivers:renderDrivers,
     fuel:renderFuel,hos:renderHOS,cust:renderCust,back:renderBack,data:renderData}[id]||renderDash)();
 }
 function refreshBadges(){
@@ -1229,7 +1266,7 @@ function addTruck(){
 function renameTruck(id){ const t=truckOf(id); if(!t)return; const n=prompt('Truck name',t.name); if(n){t.name=n.trim();save();renderData();fillSelects();} }
 function delTruck(id){
   const used=DB.loads.filter(l=>l.truckId===id).length;
-  if(used&&!confirm(`${used} booked load${used===1?'':'s'} use this truck. Delete anyway? Those loads will fall back to the first truck's cost model.`)) return;
+  if(used){toast('This truck has booked loads. Keep it to preserve fleet reporting and cost attribution.','bad');return;}
   DB.trucks=DB.trucks.filter(t=>t.id!==id); save(); renderData(); fillSelects(); refreshBadges();
 }
 function addDriver(){
@@ -1246,7 +1283,7 @@ function editDriver(id){
   if(r!==null) d.payRate=nz(r);
   save(); renderData(); fillSelects();
 }
-function delDriver(id){ DB.drivers=DB.drivers.filter(d=>d.id!==id); save(); renderData(); fillSelects(); }
+function delDriver(id){ if(DB.loads.some(l=>l.driverId===id)){toast('This driver has booked loads. Keep the cost model for reporting.','bad');return;} DB.drivers=DB.drivers.filter(d=>d.id!==id); save(); renderData(); fillSelects(); }
 function addCustomer(){
   const name=prompt('Customer or broker name'); if(!name) return;
   const terms=nz(prompt('Payment terms in days','30'));
@@ -1375,6 +1412,79 @@ function exportCSV(){
     [head.map(q).join(','),...rows].join('\r\n'),'text/csv');
   toast(`${rows.length} loads exported`);
 }
+
+function fleetReport(){return LMFleet.report(DB,score,{from:$('fleetFrom').value,to:$('fleetTo').value,truckId:$('fleetUnit').value});}
+
+function clearFleetFilters(){$('fleetFrom').value='';$('fleetTo').value='';$('fleetUnit').value='';renderFleet();}
+
+function renderFleet(){
+  const old=$('fleetUnit').value;
+  $('fleetUnit').innerHTML='<option value="">All trucks</option>'+selOpts(DB.trucks,old,t=>t.name);
+  let r;
+  try {r=fleetReport();} catch(e){
+    $('fleetStatus').textContent=e.message;
+    ['fleetTiles','fleetTable','fleetChart','fleetDetail'].forEach(id=>$(id).innerHTML='');
+    $('fleetLoad').innerHTML='<option value="">Select a valid date range</option>';loadFleetActual();return;
+  }
+  const t=r.total;
+  const fmt=(v,fn=money)=>v==null?'—':fn(v);
+  const label=DB.demoFleet?'Illustrative demo data. ':'';
+  $('fleetStatus').textContent=label+`${r.details.length} qualifying booked loads; ${r.excluded} excluded due to missing truck/driver assignment or invalid cost data. ${r.undated} undated loads${$('fleetFrom').value||$('fleetTo').value?' omitted':''}. ${r.missingDriver} scored without a driver pay model; profit may be overstated.`;
+  const tiles=[
+    ['Trucks with loads',r.rows.filter(x=>x.loads).length+' / '+r.rows.length,'In selected period',''],
+    ['Estimated revenue',money(t.revenue),t.loads+' loads',''],
+    ['Estimated net',money(t.net),fmt(t.margin,pct)+' margin',t.net<0?'neg':'pos'],
+    ['Estimated profit / truck-day',fmt(t.perDay),t.days+' modeled truck-days',''],
+    ['Actual recorded net',t.actualLoads?money(t.actualNet):'—',t.actualLoads+' / '+t.loads+' loads recorded',t.actualLoads&&t.actualNet<0?'neg':''],
+    ['Actual vs estimated net',fmt(t.variance),'Matched loads only',t.variance<0?'neg':'']
+  ];
+  $('fleetTiles').innerHTML=tiles.map(([l,v,d,k])=>`<div class="tile ${k}"><div class="l">${esc(l)}</div><div class="v">${esc(v)}</div><div class="d">${esc(d)}</div></div>`).join('');
+  const cols=['Truck','Loads','Est. revenue','Est. net','Est. margin','Est. profit/day','Est. deadhead','Loss loads','Actual coverage','Actual net','Net variance'];
+  $('fleetTable').innerHTML=table('fleet',cols.map((x,i)=>({t:x,n:i>0?1:0})),r.rows.map(x=>({cells:[
+    {v:x.name},{v:x.loads,sv:x.loads},{v:money(x.revenue),sv:x.revenue},{v:x.loads?money(x.net):'—',sv:x.net},{v:fmt(x.margin,pct),sv:x.margin??-Infinity},
+    {v:fmt(x.perDay),sv:x.perDay??-Infinity},{v:fmt(x.deadPct,pct),sv:x.deadPct??-Infinity},{v:x.losses,sv:x.losses},
+    {v:x.actualLoads+' / '+x.loads,sv:x.actualLoads},{v:x.actualLoads?money(x.actualNet):'—',sv:x.actualLoads?x.actualNet:-Infinity},{v:fmt(x.variance),sv:x.variance??-Infinity}
+  ]})),{sort:3,dir:-1,empty:'Add a truck in Fleet & Data first.'});
+  $('fleetChart').innerHTML=barChart(r.rows.filter(x=>x.loads).map(x=>({label:x.name,v:x.net})));
+  const chosen=$('fleetLoad').value;
+  const details=[...r.details].sort((a,b)=>String(b.load.date).localeCompare(String(a.load.date)));
+  $('fleetLoad').innerHTML='<option value="">Choose a load</option>'+details.map(x=>`<option value="${esc(x.load.id)}"${x.load.id===chosen?' selected':''}>${esc(x.load.date||'Undated')} · ${esc(x.truck)} · ${esc(x.load.origin||'?')} → ${esc(x.load.dest||'?')}</option>`).join('');
+  loadFleetActual();
+  $('fleetDetail').innerHTML=table('fleet-detail',['Load date','Truck','Lane','Est. net','Actual net','Net variance','Actual miles','Actual empty mi','Actual detention h'].map((x,i)=>({t:x,n:i>2?1:0})),details.map(({load:l,truck,score:s,actual:a})=>({cells:[
+    {v:l.date||'—'},{v:truck},{v:(l.origin||'?')+' → '+(l.dest||'?')},{v:money(s.net),sv:s.net},
+    {v:a?money(a.revenue-a.cost):'—',sv:a?a.revenue-a.cost:-Infinity},{v:a?money(a.revenue-a.cost-s.net):'—',sv:a?a.revenue-a.cost-s.net:-Infinity},
+    {v:a?a.loaded+a.dead:'—',sv:a?a.loaded+a.dead:-Infinity},{v:a?a.dead:'—',sv:a?a.dead:-Infinity},{v:a?a.detention:'—',sv:a?a.detention:-Infinity}
+  ]})),{sort:0,dir:-1,empty:'No qualifying booked loads in this period.'});
+}
+
+function loadFleetActual(){
+  const l=DB.loads.find(x=>x.id===$('fleetLoad').value);
+  const a=l&&LMFleet.validateActual(l.fleetActual)?l.fleetActual:null;
+  for(const [id,k] of [['faRevenue','revenue'],['faCost','cost'],['faLoaded','loaded'],['faDead','dead'],['faDetention','detention']]){$(id).value=a?a[k]:'';$(id).disabled=!l;}
+  $('fleetSaveActual').disabled=!l;
+  $('fleetRemoveActual').disabled=!a;
+  $('fleetActualHint').textContent=l?`Current modeled net: ${money(score(l).net)}. ${a?'Actuals saved for this load.':'No actuals recorded yet.'}`:'Choose a booked load above.';
+}
+
+function saveFleetActual(e){
+  e.preventDefault();
+  const l=DB.loads.find(x=>x.id===$('fleetLoad').value);if(!l)return;
+  const a={};for(const [id,k] of [['faRevenue','revenue'],['faCost','cost'],['faLoaded','loaded'],['faDead','dead'],['faDetention','detention']]){a[k]=$(id).valueAsNumber;}
+  if(!LMFleet.validateActual(a)){toast('Enter all five nonnegative values and positive total miles.','bad');return;}
+  l.fleetActual=a;save();renderFleet();if(storageOK)toast('Actual load results saved locally.');
+}
+
+function removeFleetActual(){
+  const l=DB.loads.find(x=>x.id===$('fleetLoad').value);
+  if(!l||!confirm('Remove recorded actuals for this load? Its booking remains.'))return;
+  delete l.fleetActual;save();renderFleet();
+}
+
+function exportFleet(){try{const r=fleetReport();download('loadmargin-fleet-report.csv',LMFleet.csv(r.rows),'text/csv');}catch(e){toast(e.message,'bad');}}
+
+['fleetFrom','fleetTo','fleetUnit'].forEach(id=>$(id).addEventListener('change',renderFleet));
+$('fleetLoad').addEventListener('change',loadFleetActual);
+$('fleetActualForm').addEventListener('submit',saveFleetActual);
 
 /* ═══════════ BOOT ═══════════ */
 function boot(){
