@@ -49,6 +49,16 @@ html[data-theme="light"] .flow li{background:#fff}
 </style>
 <link rel="stylesheet" href="assets/assistant.min.css?v=20261111b">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"You're in Serbia. Why should I trust you with this?","acceptedAnswer":{"@type":"Answer","text":"You don't have to take my word for it. Run a load you already hauled through the free calculator, which uses the same math as the reports. If the result matches what you know about that load, send me the next one."}},{"@type":"Question","name":"How do I pay?","acceptedAnswer":{"@type":"Answer","text":"There is no checkout on this site. Once we agree what you need, you get an invoice by email (PayPal), and the report is sent once it's paid. See the terms."}},{"@type":"Question","name":"What do I need to send?","acceptedAnswer":{"@type":"Answer","text":"For a Load Check: the load details (lanes, rate, accessorials, loaded and deadhead miles) and your basic operating costs. For the full audit: your monthly costs and the loads or lanes you want priced. If you don't have your cost per mile worked out yet, that's fine: I'll tell you exactly what to pull together."}},{"@type":"Question","name":"What's the difference between the $49 and $249 options?","acceptedAnswer":{"@type":"Answer","text":"The $49 Load Check answers one question: does this load work with the costs you give me? The $249 audit first builds your real cost per mile from your monthly costs, then prices up to three of your loads or lanes against it, so you know your walk-away rate going forward."}},{"@type":"Question","name":"What does \"refund available\" cover?","acceptedAnswer":{"@type":"Answer","text":"If the $49 Load Check doesn't help you decide on that load, tell me within 7 days of getting it and I refund the $49. A report that says \"pass\" has done its job, so the answer itself isn't the test; whether it helped you decide is. Details are in the refund policy."}},{"@type":"Question","name":"Is this a guarantee the load will make money?","acceptedAnswer":{"@type":"Answer","text":"No. It's an analysis of the numbers you give me: what the load costs to run and what it should leave you. The decision to take the load stays yours."}},{"@type":"Question","name":"Do you sell software or a subscription?","acceptedAnswer":{"@type":"Answer","text":"Existing services are agreed individually by email. Free calculators and guides remain available. A separate monthly software subscription is being evaluated; the pilot does not accept payments or start subscriptions."}}]}</script>
+<style>
+.lm-holiday[hidden]{display:none!important}
+.lm-holiday{margin:18px auto 0;width:calc(100% - 32px);max-width:1120px;padding:20px 24px;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;border:1px solid #32795e;border-radius:14px;background:#102c25;color:#f1fff8;box-sizing:border-box}
+.lm-holiday strong{font-weight:700;color:#60e8aa}
+.lm-holiday p{margin:4px 0;line-height:1.45;color:#f1fff8}
+.lm-holiday small{display:block;line-height:1.5;color:#c7e0d3;font-size:.82rem}
+.lm-holiday a{display:inline-flex;align-items:center;justify-content:center;background:#60e8aa;color:#09251a!important;text-decoration:none;border-radius:8px;padding:12px 18px;font-weight:700;min-height:44px;box-sizing:border-box}
+.lm-holiday a:hover,.lm-holiday a:focus-visible{background:#b0ffd7}
+@media(max-width:680px){.lm-holiday{padding:16px;gap:12px}.lm-holiday a{width:100%}}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -83,6 +93,13 @@ html[data-theme="light"] .flow li{background:#fff}
 </nav>
 
 <main id="main">
+<aside class="lm-holiday" id="lm-holiday" aria-label="New Year offer" hidden>
+ <div><strong>NEW YEAR OFFER · SAVE $50</strong>
+ <p>Full Cost &amp; Lane Audit: <s>$249</s> <strong>$199 USD</strong></p>
+ <small>First-time clients only. Direct audit requests through Jan 15, 2027 (ET). Not combinable with other offers. Price and scope confirmed by email.</small></div>
+ <a href="mailto:aleksnvkvc@gmail.com?subject=New%20Year%20Audit%20Offer%20-%20%24199&amp;body=Hi%2C%0A%0AI%27d%20like%20to%20request%20the%20New%20Year%20Full%20Cost%20%26%20Lane%20Audit%20offer.%0A%0ANumber%20of%20trucks%3A%0ALanes%20to%20review%3A%0A%0AThanks%21">Request the $199 audit</a>
+</aside>
+<script>(function(){var offer=document.getElementById('lm-holiday');if(offer && Date.now()<Date.parse('2027-01-16T05:00:00Z'))offer.hidden=false;})();</script>
 
 <section class="legal-hero">
   <div class="wrap">
@@ -124,7 +141,7 @@ html[data-theme="light"] .flow li{background:#fff}
         <span class="pname">Full Cost &amp; Lane Audit</span>
         <span class="pdesc">Your real cost per mile, worked out from your own costs, then used to price the loads you run.</span>
         <span class="amt">$249</span>
-        <span class="per">one-time</span>
+        <span class="per">standard one-time price</span>
         <ul>
           <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Your cost per mile from your actual monthly costs</li>
           <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Fixed vs variable costs, so you see what moves with miles</li>
