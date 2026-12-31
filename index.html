@@ -235,6 +235,16 @@ html.lm-rv .rv:not(.in){opacity:0;transform:translateY(20px)}
 <style>#asst,#asstFab,#asstNudge{visibility:hidden}</style>
 <link rel="stylesheet" href="assets/assistant.min.css?v=20261111b" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="assets/assistant.min.css?v=20261111b"></noscript>
+<style>
+.lm-holiday[hidden]{display:none!important}
+.lm-holiday{margin:18px auto 0;width:calc(100% - 32px);max-width:1120px;padding:20px 24px;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;border:1px solid #32795e;border-radius:14px;background:#102c25;color:#f1fff8;box-sizing:border-box}
+.lm-holiday strong{font-weight:700;color:#60e8aa}
+.lm-holiday p{margin:4px 0;line-height:1.45;color:#f1fff8}
+.lm-holiday small{display:block;line-height:1.5;color:#c7e0d3;font-size:.82rem}
+.lm-holiday a{display:inline-flex;align-items:center;justify-content:center;background:#60e8aa;color:#09251a!important;text-decoration:none;border-radius:8px;padding:12px 18px;font-weight:700;min-height:44px;box-sizing:border-box}
+.lm-holiday a:hover,.lm-holiday a:focus-visible{background:#b0ffd7}
+@media(max-width:680px){.lm-holiday{padding:16px;gap:12px}.lm-holiday a{width:100%}}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -257,6 +267,13 @@ html.lm-rv .rv:not(.in){opacity:0;transform:translateY(20px)}
 </header>
 
 <main id="main">
+<aside class="lm-holiday" id="lm-holiday" aria-label="New Year offer" hidden>
+ <div><strong>NEW YEAR OFFER · SAVE $50</strong>
+ <p>Full Cost &amp; Lane Audit: <s>$249</s> <strong>$199 USD</strong></p>
+ <small>First-time clients only. Direct audit requests through Jan 15, 2027 (ET). Not combinable with other offers. Price and scope confirmed by email.</small></div>
+ <a href="work.html#lm-holiday">Request the $199 audit</a>
+</aside>
+<script>(function(){var offer=document.getElementById('lm-holiday');if(offer && Date.now()<Date.parse('2027-01-16T05:00:00Z'))offer.hidden=false;})();</script>
 
 <section class="hero">
 
@@ -292,7 +309,7 @@ html.lm-rv .rv:not(.in){opacity:0;transform:translateY(20px)}
   </div>
 </section>
 
-<section id="pricing" class="sec sec-alt"><div class="wrap"><h2 class="big">Simple pricing</h2><p>Free beta calculator available now. Paid plans are proposed and coming soon; no payments are accepted.</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px"><article class="card" style="padding:24px"><h3>Free</h3><p><strong>$0</strong></p><p>Load profitability, deadhead and break-even estimates.</p><a class="btn" href="load-calculator.html">Open calculator</a></article><article class="card" style="padding:24px"><h3>Pro — Coming soon</h3><p><strong>$9.99/month</strong> or $99/year</p><p>Planned: saved calculations, load comparisons and PDF/CSV exports.</p></article><article class="card" style="padding:24px"><h3>Fleet — Coming soon</h3><p><strong>$14.99/month</strong> or $149/year</p><p>Fleet beta available: multiple trucks, period-filtered profitability, manually recorded actuals and CSV fleet reports. Paid subscription remains planned.</p><a class="btn" href="app.html#fleet">Open fleet beta</a></article></div><p>Early-stage independent project. Estimates are illustrative and have not yet been validated against real carrier operating data. No safety or compliance consulting is offered.</p></div></section><section class="band">
+<section id="pricing" class="sec sec-alt"><div class="wrap"><h2 class="big">Simple pricing</h2><p>Free beta calculator available now. Paid software plans are proposed and coming soon; no subscription payments are accepted.</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px"><article class="card" style="padding:24px"><h3>Free</h3><p><strong>$0</strong></p><p>Load profitability, deadhead and break-even estimates.</p><a class="btn" href="load-calculator.html">Open calculator</a></article><article class="card" style="padding:24px"><h3>Pro — Coming soon</h3><p><strong>$9.99/month</strong> or $99/year</p><p>Planned: saved calculations, load comparisons and PDF/CSV exports.</p></article><article class="card" style="padding:24px"><h3>Fleet — Coming soon</h3><p><strong>$14.99/month</strong> or $149/year</p><p>Fleet beta available: multiple trucks, period-filtered profitability, manually recorded actuals and CSV fleet reports. Paid subscription remains planned.</p><a class="btn" href="app.html#fleet">Open fleet beta</a></article></div><p>Early-stage independent project. Estimates are illustrative and have not yet been validated against real carrier operating data. No safety or compliance consulting is offered.</p></div></section><section class="band">
   <div class="wrap">
     <div>
       <h2>Got a load on the table?</h2>
